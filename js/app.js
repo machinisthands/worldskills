@@ -7,6 +7,18 @@
     try { window.top.location.replace(window.location.href); } catch (e) { document.documentElement.hidden = true; }
   }
 
+  // Header line = reading progress: --scroll goes from 0.04 (top of page) to 1 (end of page).
+  const root = document.documentElement;
+  let ticking = false;
+  const setScroll = () => {
+    const max = root.scrollHeight - window.innerHeight;
+    root.style.setProperty('--scroll', max > 0 ? Math.max(0.04, Math.min(1, window.scrollY / max)).toFixed(4) : '1');
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(setScroll); } }, { passive: true });
+  window.addEventListener('resize', setScroll);
+  setScroll();
+
   // Header menu (☰ on phones): open/close, close on outside tap or Escape.
   const menuBtn = document.querySelector('.menu-btn');
   const menu = document.getElementById('menu');

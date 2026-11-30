@@ -383,10 +383,10 @@ html.sheet-open { overflow: hidden; }
 /* Drawings are for viewing on the page only: no long-press/right-click save, no dragging. */
 .drawing img, .a3 img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
-/* Slideshow on the home page (same pictures as the Mechanical Workshop site), content width */
-.banner { margin-top: 16px; }
+/* Slideshow on every page: same pictures and same full width as the Mechanical Workshop site */
+.banner { position: relative; background: var(--bg); }
 .banner picture { display: contents; }
-.banner img { display: none; width: 100%; height: auto; aspect-ratio: 1224 / 386; object-fit: cover; border-radius: var(--radius); }
+.banner img { display: none; width: 100%; height: auto; aspect-ratio: 1224 / 386; object-fit: cover; }
 .banner img.on { display: block; }
 .dots { display: flex; justify-content: center; padding: 2px; }
 .dot { position: relative; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; transition: width .2s; }
@@ -413,3 +413,6 @@ html.sheet-open { overflow: hidden; }
   .menu a { padding: 8px 12px; font-size: .9rem; white-space: nowrap; }
 }
 @media print { .site-nav { display: none; } }
+
+/* The gold-to-magenta line under the header fills as you scroll: a little at the top, full at the end of the page. */
+.site-header::after { clip-path: inset(0 calc(100% - var(--scroll, 1) * 100%) 0 0); transition: clip-path .1s linear; }
