@@ -41,8 +41,8 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // ---- Comments: anyone can read; signed-in Google users can write, edit and delete their own;
-    //      the owner can delete any. No links, no bad words.
+    // ---- Comments: anyone can read; signed-in Google users can write, reply, edit and delete their own,
+    //      and like / dislike any; the owner can give a ❤️ and delete any. No links, no bad words.
     match /comments/{id} {
       function textOk(t) {
         // 2–1000 characters, no links, none of the blocked words (same list as js/comments.js)
@@ -50,22 +50,58 @@ service cloud.firestore {
           && !t.lower().matches('(?s).*(https?:|www[.]).*')
           && !t.lower().matches('(?s).*(f+[\\W_]*u+[\\W_]*c+[\\W_]*k|\\bf+[\\W_]*c+[\\W_]*k|\\bfuk|\\bphuck|motherf|\\bsh[i1!]+t|b[i1!]+tch|bastard|a[s$5]{2}hole|\\bcunt|\\bdick(head)?\\b|\\bpussy|\\bslut|\\bwhore|\\bnigg|\\bfag(got)?s?\\b|\\bretard|\\bporn|\\bwtf\\b|\\bmy[iy]?re?\\b|\\bmyr[eu]|\\bmay[iy]r|\\bpooru|\\bpoorimon|\\bkunna\\b|\\bkunne\\b|tha+yo+l+i|pundach|koothich|kazhuver|p[ou]layaa?di|\\boomb|\\bumbi\\b|n[a]+y[iy]nte\\s*mon|theetam|\\bthendi\\b|മൈര|മയിര|പൂറ|കുണ്ണ|തായോളി|പുണ്ടച്ചി|കൂത്തിച്ചി|കഴുവേറി|പൊലയാടി|പുലയാടി|ഊമ്പ|നായിന്റെ മോ|തെണ്ടി|തീട്ടം).*');
       }
+      function d() { return request.resource.data; }
+      function c(id) { return get(/databases/$(database)/documents/comments/$(id)).data; }
+      // A reply: "parent" = the top comment it sits under (same page, not itself a reply),
+      // "to" = the comment answered (the top comment or another reply under it), "parentUid" = its writer.
+      function replyOk() {
+        return !d().keys().hasAny(['parent', 'to', 'parentUid'])
+          || (d().keys().hasAll(['parent', 'to', 'parentUid'])
+              && d().parent is string && d().to is string
+              && c(d().parent).page == d().page && c(d().parent).get('parent', '') == ''
+              && (d().to == d().parent || c(d().to).get('parent', '') == d().parent)
+              && d().parentUid == c(d().to).uid);
+      }
+      // 👍 / 👎: a signed-in user may add or remove only their own id, and not be in both lists.
+      function listOk(k) {
+        let before = resource.data.get(k, []).toSet();
+        let after = request.resource.data.get(k, []);
+        return after is list && after.size() == after.toSet().size() && after.size() <= 10000
+          && after.toSet().difference(before).hasOnly([request.auth.uid])
+          && before.difference(after.toSet()).hasOnly([request.auth.uid]);
+      }
+      function voteOk() {
+        return request.auth != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'dislikedBy'])
+          && listOk('likedBy') && listOk('dislikedBy')
+          && !(request.auth.uid in request.resource.data.get('likedBy', [])
+               && request.auth.uid in request.resource.data.get('dislikedBy', []));
+      }
+      // ❤️: only the owner.
+      function heartOk() {
+        return isOwner()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hearted', 'heartedAt'])
+          && request.resource.data.hearted is bool && request.resource.data.heartedAt == request.time;
+      }
+
       allow read: if true;
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['page', 'text', 'name', 'photo', 'uid', 'created'])
-        && request.resource.data.keys().hasAll(['page', 'text', 'name', 'uid', 'created'])
-        && request.resource.data.uid == request.auth.uid
+        && d().keys().hasOnly(['page', 'text', 'name', 'photo', 'uid', 'created', 'parent', 'to', 'parentUid'])
+        && d().keys().hasAll(['page', 'text', 'name', 'uid', 'created'])
+        && d().uid == request.auth.uid
         // name and photo must be the signed-in Google account's own (cannot pretend to be someone else)
-        && request.resource.data.name == request.auth.token.get('name', 'Visitor')
-        && request.resource.data.get('photo', '') == request.auth.token.get('picture', '')
-        && request.resource.data.created == request.time
-        && validPage(request.resource.data.page)
-        && textOk(request.resource.data.text);
+        && d().name == request.auth.token.get('name', 'Visitor')
+        && d().get('photo', '') == request.auth.token.get('picture', '')
+        && d().created == request.time
+        && validPage(d().page)
+        && textOk(d().text)
+        && replyOk();
       // The writer may change only the text (same checks); "edited" is set to the time of the change.
-      allow update: if request.auth != null && resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
-        && request.resource.data.edited == request.time
-        && textOk(request.resource.data.text);
+      allow update: if (request.auth != null && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+          && request.resource.data.edited == request.time
+          && textOk(request.resource.data.text))
+        || voteOk() || heartOk();
       allow delete: if isOwner() || (request.auth != null && resource.data.uid == request.auth.uid);
     }
 
