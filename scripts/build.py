@@ -229,7 +229,7 @@ for y in years:
 
 home_title = "WorldSkills CNC Milling Test Projects in 3D | Machinist Hands"
 home_desc = (f"All WorldSkills CNC Milling test projects {years[0]}–{years[-1]}: rotate each part in 3D, "
-             "study the engineering drawings.")
+             "see the engineering drawings.")
 home_ld = {"@context": "https://schema.org", "@graph": [organization, website, {
     "@type": "CollectionPage", "@id": SITE_URL, "url": SITE_URL, "name": home_title, "description": home_desc,
     "isPartOf": {"@id": website["@id"]}, "inLanguage": "en",
@@ -274,7 +274,7 @@ for i, p in enumerate(projects):
     url = SITE_URL + page_name(p)
     title = f"WorldSkills {p['year']} CNC Milling Test Project {p['project']} | Machinist Hands"
     desc = (f"WorldSkills {p['year']} ({p['host']}) CNC Milling Test Project {p['project']}: view the part in 3D, "
-            f"study the engineering drawing.")
+            f"see the engineering drawing.")
     ld = {"@context": "https://schema.org", "@graph": [organization, website,
         {"@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc, "inLanguage": "en",
          "isPartOf": {"@id": website["@id"]},
