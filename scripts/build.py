@@ -276,11 +276,8 @@ for i, p in enumerate(projects):
             f"study the engineering drawing.")
     ld = {"@context": "https://schema.org", "@graph": [organization, website,
         {"@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc, "inLanguage": "en",
-         "isPartOf": {"@id": website["@id"]}, "breadcrumb": {"@id": url + "#breadcrumb"},
+         "isPartOf": {"@id": website["@id"]},
          "primaryImageOfPage": SITE_URL + asset(p, "og.jpg"), "mainEntity": {"@id": url + "#project"}},
-        {"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "WorldSkills CNC Milling Test Projects", "item": SITE_URL},
-            {"@type": "ListItem", "position": 2, "name": label(p), "item": url}]},
         {"@type": "LearningResource", "@id": url + "#project",
          "name": f"WorldSkills {p['year']} CNC Milling Test Project {p['project']}",
          "description": desc, "learningResourceType": "Test project", "educationalLevel": "Competition",
