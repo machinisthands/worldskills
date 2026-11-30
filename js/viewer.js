@@ -23,7 +23,7 @@ function initViewer() {
   try {
     renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   } catch {
-    showError('Your browser or device does not support WebGL, so the 3D model cannot be shown. The drawing and downloads below still work.');
+    showError('Your browser or device does not support WebGL, so the 3D model cannot be shown. The engineering drawing below still works.');
     return;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));

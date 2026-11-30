@@ -1,6 +1,6 @@
 # Machinist Hands – WorldSkills CNC Milling Test Projects
 
-A static website for the WorldSkills CNC Milling test projects from 2007 to 2019. Each project has an interactive 3D model, its engineering drawing and downloads.
+A static website for the WorldSkills CNC Milling test projects from 2007 to 2019. Each project has an interactive 3D model, and its engineering drawing.
 
 Live address (GitHub Pages): https://machinisthands.github.io/worldskills/
 

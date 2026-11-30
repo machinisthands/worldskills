@@ -228,7 +228,7 @@ for y in years:
 
 home_title = "WorldSkills CNC Milling Test Projects in 3D | Machinist Hands"
 home_desc = (f"All WorldSkills CNC Milling test projects {years[0]}–{years[-1]}: rotate each part in 3D, "
-             "study the drawings and download the PDF and 3D model.")
+             "study the engineering drawings.")
 home_ld = {"@context": "https://schema.org", "@graph": [organization, website, {
     "@type": "CollectionPage", "@id": SITE_URL, "url": SITE_URL, "name": home_title, "description": home_desc,
     "isPartOf": {"@id": website["@id"]}, "inLanguage": "en",
@@ -273,7 +273,7 @@ for i, p in enumerate(projects):
     url = SITE_URL + page_name(p)
     title = f"WorldSkills {p['year']} CNC Milling Test Project {p['project']} | Machinist Hands"
     desc = (f"WorldSkills {p['year']} ({p['host']}) CNC Milling Test Project {p['project']}: view the part in 3D, "
-            f"study the engineering drawing and download the PDF and 3D model.")
+            f"study the engineering drawing.")
     ld = {"@context": "https://schema.org", "@graph": [organization, website,
         {"@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc, "inLanguage": "en",
          "isPartOf": {"@id": website["@id"]}, "breadcrumb": {"@id": url + "#breadcrumb"},
@@ -289,13 +289,7 @@ for i, p in enumerate(projects):
                   + ([SITE_URL + asset(p, "a3.webp")] if "a3H" in p else []),
          "copyrightHolder": {"@type": "Organization", "name": "WorldSkills International"},
          "contentLocation": {"@type": "Place", "name": p["host"]}, "temporalCoverage": str(p["year"]),
-         "publisher": {"@id": organization["@id"]},
-         "hasPart": [
-             {"@type": "3DModel", "name": f"{label(p)} 3D model", "contentUrl": SITE_URL + asset(p, "model.glb"),
-              "encodingFormat": "model/gltf-binary", "contentSize": f"{p['glbKB']} KB",
-              "creator": {"@id": organization["@id"]}},
-             {"@type": "DigitalDocument", "name": f"{label(p)} engineering drawing (PDF)",
-              "url": SITE_URL + asset(p, "drawing.pdf"), "encodingFormat": "application/pdf"}]}]}
+         "publisher": {"@id": organization["@id"]}}]}
 
     model = asset(p, "model.js" if PREVIEW else "model.glb")
     scripts = (scripts_common + '\n<script src="js/vendor/three-bundle.min.js" defer></script>\n'
