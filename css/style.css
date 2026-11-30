@@ -503,3 +503,9 @@ body > .bell-panel { position: fixed; inset: 0; z-index: 500; width: auto; max-h
 .cmt-form textarea:focus, .cmt-form textarea.has-text { height: 140px; padding: 12px 14px; border-radius: 12px; overflow-y: auto; }
 .cmt-form .cmt-post { min-height: 44px; }
 .cmt-form .cmt-me { margin-bottom: 0; }
+
+/* Project title on one line on phones too ("CNC Milling — Test Project 4") */
+.project-head h1 { white-space: nowrap; font-size: clamp(1.4rem, 8.4vw, 3.2rem); }
+
+/* Page titles: same size on every page of both sites, scaled to the screen so they stay on one line on phones */
+h1 { font-size: clamp(1.4rem, 8.4vw, 3.2rem); }
