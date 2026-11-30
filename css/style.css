@@ -497,3 +497,9 @@ body > .bell-panel { position: fixed; inset: 0; z-index: 500; width: auto; max-h
 .bell-panel .bell-item.bell-new small { color: var(--copper-light); font-weight: 600; }
 .bell-panel .bell-item.bell-read { background: none; box-shadow: none; opacity: .6; }
 .bell-panel .bell-item.bell-read b { font-weight: 500; }
+/* Comment box: one slim line (like the Sign in button) until tapped; then it grows upward into a big typing box */
+.cmt-form { align-items: center; }
+.cmt-form textarea { height: 44px; min-height: 44px; max-height: none; padding: 10px 16px; border-radius: 999px; resize: none; overflow: hidden; line-height: 1.4; transition: height .15s, border-radius .15s; }
+.cmt-form textarea:focus, .cmt-form textarea.has-text { height: 140px; padding: 12px 14px; border-radius: 12px; overflow-y: auto; }
+.cmt-form .cmt-post { min-height: 44px; }
+.cmt-form .cmt-me { margin-bottom: 0; }

@@ -468,6 +468,9 @@
   if (!hasPanel) return;
 
   // ---------- Sign-in / sign-out / posting a new comment ----------
+  // keep the box open while it has text (it shrinks back to one line when empty and not in use)
+  const sizeBox = () => text.classList.toggle('has-text', text.value.trim() !== '');
+  text.addEventListener('input', sizeBox);
   $('.cmt-signin').addEventListener('click', () => {
     say('');
     loadFirebase()
@@ -501,7 +504,7 @@
       updateTransforms: [{ fieldPath: 'created', setToServerValue: 'REQUEST_TIME' }],
       currentDocument: { exists: false },
     })
-      .then(() => { text.value = ''; say(''); return load(); })
+      .then(() => { text.value = ''; sizeBox(); text.blur(); say(''); return load(); })
       .catch(() => say('Your comment could not be posted. Please try again.'))
       .finally(() => { btn.disabled = false; });
   });
