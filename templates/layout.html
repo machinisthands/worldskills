@@ -38,9 +38,14 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-  <a href="index.html" class="brand"><img src="img/machinistHands.webp" alt="Machinist Hands" width="190" height="51"></a>
-  <p class="tagline">For those who operate machine tools</p>
-  <nav class="site-nav" aria-label="Main"><a href="index.html">Home</a><a href="../index.html">Workshop</a></nav>
+  <a href="index.html" class="brand"><img src="img/machinistHands.webp" alt="Machinist Hands – WorldSkills home" width="190" height="51"></a>
+  <nav class="site-nav" aria-label="Main">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h22M4 15h22M4 23h22"/></svg></button>
+    <ul class="menu" id="menu" hidden>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="../index.html">Workshop</a></li>
+    </ul>
+  </nav>
 </header>
 <main id="main" class="page">
 {{content}}

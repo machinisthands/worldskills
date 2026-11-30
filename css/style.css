@@ -12,9 +12,9 @@
   --code: #111012;        /* 3D viewer base */
   --line: #36313A;        /* borders, dividers */
   --line-strong: #6B5A63; /* focus / selected border */
-  --heading: #F3F1EE;     /* headings – warm white */
-  --text: #D3D0CB;        /* body text – light steel */
-  --muted: #A3A097;       /* metadata – logo steel grey, lifted for contrast */
+  --heading: #FFFFFF;     /* headings – white */
+  --text: #F7F7F7;        /* body text – near white, easy to read for long */
+  --muted: #D4D4D4;       /* metadata – logo steel grey, lifted for contrast */
   --copper: #B9805F;      /* logo copper – labels, accents */
   --copper-light: #D9A383;/* copper for links on dark */
   --brand: #E4007F;       /* magenta – header line, active menu, loading bar */
@@ -38,9 +38,9 @@
     --code: #E7E2DC;
     --line: #DDD6CF;
     --line-strong: #B5A398;
-    --heading: #1A191B;
-    --text: #35322F;
-    --muted: #67625B;
+    --heading: #000000;
+    --text: #111111;
+    --muted: #3D3D3D;
     --copper: #94593B;
     --copper-light: #8A5236;
     --header-bg: rgba(255, 255, 255, .94);
@@ -396,8 +396,20 @@ html.sheet-open { overflow: hidden; }
 .dot[aria-current="true"]::before { width: 16px; background: var(--brand); }
 @media print { .banner { display: none !important; } }
 
-/* Header links: Home = WorldSkills home page, Workshop = the Mechanical Workshop front page */
-.site-nav { display: flex; gap: 6px; margin-top: 6px; }
-.site-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--heading); font-size: .88rem; font-weight: 600; }
-.site-nav a:hover { border-color: var(--copper); color: var(--copper-light); }
+
+/* Header: logo on the left, menu on the right (☰ dropdown on phones/tablets, links on computers) – as on the Workshop site */
+.site-header { flex-direction: row; justify-content: space-between; gap: 1rem; padding: 10px var(--gutter); }
+.site-nav { position: relative; }
+.menu-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--heading); cursor: pointer; }
+.menu-btn:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.menu-btn svg { width: 24px; height: 24px; }
+.menu { position: absolute; right: 0; top: calc(100% + 10px); min-width: 12rem; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+.menu[hidden] { display: none; }
+.menu a { display: block; padding: 10px 14px; border-radius: 6px; color: var(--text); font-weight: 500; font-size: .95rem; }
+.menu a:hover, .menu a:focus-visible { background: var(--surface-2); color: var(--heading); }
+@media (min-width: 992px) {
+  .menu-btn { display: none; }
+  .menu, .menu[hidden] { position: static; display: flex !important; gap: 4px; min-width: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+  .menu a { padding: 8px 12px; font-size: .9rem; white-space: nowrap; }
+}
 @media print { .site-nav { display: none; } }

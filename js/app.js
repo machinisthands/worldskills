@@ -7,6 +7,16 @@
     try { window.top.location.replace(window.location.href); } catch (e) { document.documentElement.hidden = true; }
   }
 
+  // Header menu (☰ on phones): open/close, close on outside tap or Escape.
+  const menuBtn = document.querySelector('.menu-btn');
+  const menu = document.getElementById('menu');
+  if (menuBtn && menu) {
+    const setOpen = (open) => { menuBtn.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
+    menuBtn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(menu.hidden); });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setOpen(false); menuBtn.focus(); } });
+  }
+
   // Slideshow on the home page: next picture every 3 s, only while it is on screen and the tab is visible.
   const slides = document.querySelectorAll('.banner img');
   const dots = document.querySelectorAll('.banner .dot');
