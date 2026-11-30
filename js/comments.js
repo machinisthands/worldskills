@@ -47,7 +47,8 @@
   const expanded = new Set(); // top comments whose replies are showing
   const mine = (c) => Boolean(user && c.uid === user.uid);
   const SIGNED = 'mh-signed-in';
-  const SEEN = 'mh-bell-seen';
+  const SEEN = 'mh-bell-seen';   // older version: everything up to this time counts as read
+  const READ = 'mh-bell-read';   // notifications opened at least once (this browser)
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
@@ -393,20 +394,32 @@
       // Phone Back button closes the notifications page
       window.addEventListener('popstate', () => { if (!panel.hidden) toggle(false, true); });
     };
+    // Unread until that notification is opened once (tapped). Kept in this browser.
+    const key = (n) => `${n.kind}:${n.id}`;
+    const readSet = () => { try { return new Set(JSON.parse(store.get(READ) || '[]')); } catch (e) { return new Set(); } };
+    const unread = (n) => !readSet().has(key(n)) && n.time > (store.get(SEEN) || '');
+    const markRead = (n) => {
+      const r = [...readSet()].filter((k) => k !== key(n));
+      r.unshift(key(n));
+      store.set(READ, JSON.stringify(r.slice(0, 300)));
+      draw();
+    };
     const draw = () => {
-      const seen = store.get(SEEN) || '';
-      const fresh = items.filter((n) => n.time > seen).length;
+      const fresh = items.filter(unread).length;
       const dot = btn.querySelector('.bell-dot');
       dot.hidden = !fresh;
       btn.classList.toggle('bell-on', fresh > 0);
       dot.textContent = fresh > 9 ? '9+' : String(fresh);
-      btn.setAttribute('aria-label', fresh ? `Notifications: ${fresh} new` : 'Notifications');
+      btn.setAttribute('aria-label', fresh ? `Notifications: ${fresh} unread` : 'Notifications');
       const ul = el('ul', 'bell-list');
       if (!items.length) ul.append(el('li', 'bell-empty', owner ? 'No comments yet.' : 'No replies yet. Replies to your comments and ❤️ from Machinist Hands show here.'));
       items.forEach((n) => {
-        const a = el('a', n.time > seen ? 'bell-item bell-new' : 'bell-item');
+        const isNew = unread(n);
+        const a = el('a', isNew ? 'bell-item bell-new' : 'bell-item bell-read');
         a.href = `${pageUrl(n.page)}#c-${n.id}`;
-        a.append(el('b', '', n.title), el('span', 'bell-text', n.text), el('small', '', `${pageName(n.page)} · ${ago(n.time)}`));
+        a.append(el('b', '', n.title), el('span', 'bell-text', n.text),
+          el('small', '', `${isNew ? 'New · ' : 'Opened · '}${pageName(n.page)} · ${ago(n.time)}`));
+        a.addEventListener('click', () => markRead(n));
         const li = el('li');
         li.append(a);
         ul.append(li);
@@ -428,7 +441,6 @@
       document.documentElement.classList.toggle('bell-open', open);
       if (open && !fromHistory) history.pushState({ bell: 1 }, '');
       if (open) panel.querySelector('.bell-back').focus({ preventScroll: true });
-      if (open && items.length) { store.set(SEEN, items[0].time); setTimeout(draw, 1500); } // mark as read
     };
     const refresh = () => {
       if (!btn || !user) return;
@@ -436,11 +448,11 @@
       const jobs = owner
         ? [query({ orderBy: [{ field: { fieldPath: 'created' }, direction: 'DESCENDING' }], limit: 40 })
           .then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ id: c.id, page: c.page, time: c.created,
-            title: c.parent ? `${c.name} replied` : `${c.name} commented`, text: short(c.text) })))]
+            kind: 'c', title: c.parent ? `${c.name} replied` : `${c.name} commented`, text: short(c.text) })))]
         : [query(eq('parentUid', me)).then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ id: c.id, page: c.page, time: c.created,
-            title: `${c.name} replied to you`, text: short(c.text) }))),
+            kind: 'r', title: `${c.name} replied to you`, text: short(c.text) }))),
           query(eq('uid', me)).then((rows) => rows.filter((c) => c.hearted && c.heartedAt).map((c) => ({ id: c.id, page: c.page, time: c.heartedAt,
-            title: '❤️ Machinist Hands loved your comment', text: short(c.text) })))];
+            kind: 'h', title: '❤️ Machinist Hands loved your comment', text: short(c.text) })))];
       Promise.all(jobs)
         .then((parts) => { items = [].concat(...parts).filter((n) => n.time).sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 30); draw(); })
         .catch(() => { /* try again on the next visit */ });

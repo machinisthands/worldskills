@@ -491,3 +491,9 @@ body > .bell-panel { position: fixed; inset: 0; z-index: 500; width: auto; max-h
 .bell-panel .bell-item b { font-size: 1rem; }
 .bell-panel .bell-text { font-size: .95rem; }
 .bell-panel .bell-item small { font-size: .8rem; }
+/* Notifications: not opened yet = bright with a magenta bar and dot; opened = dimmed */
+.bell-panel .bell-item.bell-new { background: var(--copper-tint); box-shadow: inset 4px 0 0 var(--brand); }
+.bell-panel .bell-item.bell-new b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--brand); vertical-align: 1px; }
+.bell-panel .bell-item.bell-new small { color: var(--copper-light); font-weight: 600; }
+.bell-panel .bell-item.bell-read { background: none; box-shadow: none; opacity: .6; }
+.bell-panel .bell-item.bell-read b { font-weight: 500; }
