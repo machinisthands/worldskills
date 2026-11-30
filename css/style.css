@@ -428,8 +428,12 @@ b, strong { font-weight: 600; }
 .cmt-react:hover, .cmt-reply:hover { background: var(--surface-2); color: var(--heading); }
 .cmt-reply { font-weight: 600; }
 .cmt-ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.cmt-react[aria-pressed="true"] { color: var(--copper-light); }
-.cmt-react[aria-pressed="true"] .cmt-ico { fill: currentColor; fill-opacity: .25; }
+/* not pressed: plain outline; pressed: yellow (like / dislike) or red (heart) */
+.cmt-react[aria-pressed="true"] { color: #FACC15; }
+.cmt-react[aria-pressed="true"] .cmt-ico { fill: #FACC15; }
+@media (prefers-color-scheme: light) { .cmt-react[aria-pressed="true"] { color: #B7791F; } .cmt-react[aria-pressed="true"] .cmt-ico { fill: #B7791F; } }
+.cmt-heart[aria-pressed="false"] { color: var(--text); }
+.cmt-heart[aria-pressed="false"] .cmt-ico { fill: none; }
 .cmt-heart[aria-pressed="true"], .cmt-hearted { color: #E5484D; }
 .cmt-heart[aria-pressed="true"] .cmt-ico, .cmt-hearted .cmt-ico { fill: #E5484D; fill-opacity: 1; }
 .cmt-hearted { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; font-size: .8rem; font-weight: 600; }
@@ -444,6 +448,11 @@ b, strong { font-weight: 600; }
 .bell { position: relative; }
 .bell-btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--heading); cursor: pointer; }
 .bell-btn:hover { background: var(--surface-2); border-color: var(--line-strong); }
+/* white bell; yellow (filled) when there is something new */
+.bell-btn { color: var(--heading); }
+.bell-btn.bell-on { color: #FACC15; border-color: #FACC15; }
+.bell-btn.bell-on svg { fill: #FACC15; }
+@media (prefers-color-scheme: light) { .bell-btn.bell-on { color: #B7791F; border-color: #B7791F; } .bell-btn.bell-on svg { fill: #B7791F; } }
 .bell-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bell-dot { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--brand); color: #fff; font: 700 .72rem/20px var(--font); text-align: center; }
 .bell-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 200; width: min(340px, calc(100vw - 24px)); max-height: 70vh; overflow-y: auto; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0,0,0,.4); }
@@ -458,3 +467,4 @@ b, strong { font-weight: 600; }
 .bell-new { background: var(--copper-tint); box-shadow: inset 3px 0 0 var(--brand); }
 .bell-empty { padding: 12px 10px; color: var(--muted); font-size: .88rem; }
 @media print { .bell { display: none !important; } }
+.cmt-flash { background: rgba(250,204,21,.18); border-radius: 8px; transition: background .4s; }

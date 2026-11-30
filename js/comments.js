@@ -355,13 +355,14 @@
       const fresh = items.filter((n) => n.time > seen).length;
       const dot = btn.querySelector('.bell-dot');
       dot.hidden = !fresh;
+      btn.classList.toggle('bell-on', fresh > 0);
       dot.textContent = fresh > 9 ? '9+' : String(fresh);
       btn.setAttribute('aria-label', fresh ? `Notifications: ${fresh} new` : 'Notifications');
       const ul = el('ul', 'bell-list');
       if (!items.length) ul.append(el('li', 'bell-empty', owner ? 'No comments yet.' : 'No replies yet. Replies to your comments and ❤️ from Machinist Hands show here.'));
       items.forEach((n) => {
         const a = el('a', n.time > seen ? 'bell-item bell-new' : 'bell-item');
-        a.href = `${pageUrl(n.page)}#comments`;
+        a.href = `${pageUrl(n.page)}#c-${n.id}`;
         a.append(el('b', '', n.title), el('span', 'bell-text', n.text), el('small', '', `${pageName(n.page)} · ${ago(n.time)}`));
         const li = el('li');
         li.append(a);
@@ -379,11 +380,11 @@
       const me = user.uid;
       const jobs = owner
         ? [query({ orderBy: [{ field: { fieldPath: 'created' }, direction: 'DESCENDING' }], limit: 40 })
-          .then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ page: c.page, time: c.created,
+          .then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ id: c.id, page: c.page, time: c.created,
             title: c.parent ? `${c.name} replied` : `${c.name} commented`, text: short(c.text) })))]
-        : [query(eq('parentUid', me)).then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ page: c.page, time: c.created,
+        : [query(eq('parentUid', me)).then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ id: c.id, page: c.page, time: c.created,
             title: `${c.name} replied to you`, text: short(c.text) }))),
-          query(eq('uid', me)).then((rows) => rows.filter((c) => c.hearted && c.heartedAt).map((c) => ({ page: c.page, time: c.heartedAt,
+          query(eq('uid', me)).then((rows) => rows.filter((c) => c.hearted && c.heartedAt).map((c) => ({ id: c.id, page: c.page, time: c.heartedAt,
             title: '❤️ Machinist Hands loved your comment', text: short(c.text) })))];
       Promise.all(jobs)
         .then((parts) => { items = [].concat(...parts).filter((n) => n.time).sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 30); draw(); })
@@ -486,8 +487,22 @@
   $('.sheet-grip').addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
   $('.sheet-grip').addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 60) close(); y0 = null; });
 
-  // Opened from a 🔔 notification (page#comments): open the panel straight away.
-  if (location.hash === '#comments') setTimeout(open, 300);
+  // Opened from a 🔔 notification (page#c-<id>): open the panel and show that comment.
+  const jump = () => {
+    const m = location.hash.match(/^#c-([A-Za-z0-9]+)$/);
+    if (!m && location.hash !== '#comments') return;
+    if (!sheet.open) open();
+    if (!m) return;
+    let tries = 0;
+    const find = () => {
+      const li = list.querySelector(`.cmt[data-id="${m[1]}"]`);
+      if (li) { li.scrollIntoView({ block: 'center' }); li.classList.add('cmt-flash'); setTimeout(() => li.classList.remove('cmt-flash'), 2500); }
+      else if (++tries < 20) setTimeout(find, 250);
+    };
+    find();
+  };
+  setTimeout(jump, 300);
+  window.addEventListener('hashchange', jump);
 
   // Load the comments only when the card comes near the screen (saves a request for quick visits)
   new IntersectionObserver((entries, io) => {
