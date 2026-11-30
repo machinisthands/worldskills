@@ -324,7 +324,12 @@
     $('.cmt-signout').hidden = !user;
     const me = $('.cmt-me');
     me.hidden = !(user && user.photoURL);
-    if (!me.hidden) Object.assign(me, { src: user.photoURL, referrerPolicy: 'no-referrer' });
+    if (!me.hidden) Object.assign(me, { src: user.photoURL, referrerPolicy: 'no-referrer', onerror: () => { me.hidden = true; } });
+    // "Signed in as …" so it is clear which Google account is in use (an owner check failing usually means another account)
+    let who = $('.cmt-who');
+    if (!who) { who = el('span', 'cmt-who'); $('.cmt-signout').before(who); }
+    who.hidden = !user;
+    who.textContent = user ? `Signed in as ${user.displayName || 'Visitor'}${user.email ? ` (${user.email})` : ''}${owner ? ' · owner' : ''} · ` : '';
     if (!user) { stopReply(); render(); }
   };
   // Only the owner may read meta/owner: "not found" (404) means allowed, 403 means a visitor.
@@ -332,7 +337,7 @@
     if (!user) return;
     const r = await fetch(`${API}/meta/owner?key=${FIREBASE.apiKey}`, { headers: await auth() }).catch(() => null);
     owner = Boolean(r && (r.ok || r.status === 404));
-    if (owner) render();
+    if (owner) { render(); showUser(); }
     bell.refresh();
   };
   const loadFirebase = () => (fb ? Promise.resolve(fb) : new Promise((resolve, reject) => {
@@ -471,7 +476,11 @@
   $('.cmt-signin').addEventListener('click', () => {
     say('');
     loadFirebase()
-      .then(({ F, auth: a }) => F.signInWithPopup(a, new F.GoogleAuthProvider()))
+      .then(({ F, auth: a }) => {
+        const g = new F.GoogleAuthProvider();
+        if (g.setCustomParameters) g.setCustomParameters({ prompt: 'select_account' }); // choose the account every time
+        return F.signInWithPopup(a, g);
+      })
       .catch((e) => {
         const code = (e && e.code) || '';
         if (/popup-closed|cancelled-popup/.test(code)) return;
@@ -539,6 +548,12 @@
   };
   const close = () => { if (sheet.open) sheet.close(); };
   teaser.addEventListener('click', open);
+  let down = null;
+  document.addEventListener('pointerdown', (e) => { down = sheet.open && !sheet.contains(e.target) && !teaser.contains(e.target) ? [e.clientX, e.clientY] : null; });
+  document.addEventListener('pointerup', (e) => {
+    if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 10 && !e.target.closest('.bell-panel, .bell')) close();
+    down = null;
+  });
   $('.sheet-close').addEventListener('click', close);
   sheet.addEventListener('close', () => { document.documentElement.classList.remove('sheet-open'); teaser.focus({ preventScroll: true }); });
   window.addEventListener('resize', () => { if (sheet.open) place(); });

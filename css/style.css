@@ -497,3 +497,4 @@ body > .bell-panel { position: fixed; inset: 0; z-index: 500; width: auto; max-h
 .bell-panel .bell-item.bell-new small { color: var(--copper-light); font-weight: 600; }
 .bell-panel .bell-item.bell-read { background: none; box-shadow: none; opacity: .6; }
 .bell-panel .bell-item.bell-read b { font-weight: 500; }
+.cmt-who { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
