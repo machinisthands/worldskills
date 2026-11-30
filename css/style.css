@@ -479,3 +479,15 @@ b, strong { font-weight: 600; }
   .bell { position: static; }
   .bell-panel { left: 8px; right: 8px; width: auto; top: calc(100% + 6px); }
 }
+/* 🔔 opens a full-screen notifications page (Back / ‹ closes it) */
+html.bell-open { overflow: hidden; }
+body > .bell-panel { position: fixed; inset: 0; z-index: 500; width: auto; max-height: none; margin: 0; padding: 0 var(--gutter, 16px) 24px; overflow-y: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+.bell-panel .bell-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 calc(-1 * var(--gutter, 16px)) 8px; padding: 10px var(--gutter, 16px); background: var(--header-bg); border-bottom: 1px solid var(--line); }
+.bell-head h2 { margin: 0; font-size: 1.5rem; }
+.bell-back { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--heading); cursor: pointer; }
+.bell-back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.bell-panel .bell-list { max-width: 720px; margin: 0 auto; }
+.bell-panel .bell-item { padding: 14px 12px; border-bottom: 1px solid var(--line); border-radius: 0; }
+.bell-panel .bell-item b { font-size: 1rem; }
+.bell-panel .bell-text { font-size: .95rem; }
+.bell-panel .bell-item small { font-size: .8rem; }

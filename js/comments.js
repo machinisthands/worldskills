@@ -321,7 +321,6 @@
     $('.cmt-signin').hidden = Boolean(user);
     form.hidden = !user;
     $('.cmt-signout').hidden = !user;
-    $('.cmt-hint').hidden = !user;
     const me = $('.cmt-me');
     me.hidden = !(user && user.photoURL);
     if (!me.hidden) Object.assign(me, { src: user.photoURL, referrerPolicy: 'no-referrer' });
@@ -381,13 +380,18 @@
       btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b class="bell-dot" hidden></b>';
       panel = el('div', 'bell-panel');
       panel.hidden = true;
-      wrap.append(btn, panel);
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', 'Notifications');
+      wrap.append(btn);
+      document.body.append(panel); // full screen: outside the header (its blur would trap a fixed panel)
       const nav = header.querySelector('.site-nav');
       if (nav) nav.before(wrap); else header.append(wrap);
       header.classList.add('has-bell');
+      draw();
       btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(panel.hidden); });
-      document.addEventListener('click', (e) => { if (!panel.hidden && !wrap.contains(e.target)) toggle(false); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { toggle(false); btn.focus(); } });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { history.back(); btn.focus(); } });
+      // Phone Back button closes the notifications page
+      window.addEventListener('popstate', () => { if (!panel.hidden) toggle(false, true); });
     };
     const draw = () => {
       const seen = store.get(SEEN) || '';
@@ -407,11 +411,23 @@
         li.append(a);
         ul.append(li);
       });
-      panel.replaceChildren(el('p', 'bell-head', owner ? 'New comments' : 'Notifications'), ul);
+      const head = el('div', 'bell-head');
+      const back = el('button', 'bell-back');
+      back.type = 'button';
+      back.setAttribute('aria-label', 'Close notifications');
+      back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+      back.addEventListener('click', () => history.back());
+      head.append(back, el('h2', '', owner ? 'New comments' : 'Notifications'));
+      ul.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggle(false, true)));
+      panel.replaceChildren(head, ul);
     };
-    const toggle = (open) => {
+    const toggle = (open, fromHistory) => {
+      if (open === !panel.hidden) return;
       panel.hidden = !open;
       btn.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('bell-open', open);
+      if (open && !fromHistory) history.pushState({ bell: 1 }, '');
+      if (open) panel.querySelector('.bell-back').focus({ preventScroll: true });
       if (open && items.length) { store.set(SEEN, items[0].time); setTimeout(draw, 1500); } // mark as read
     };
     const refresh = () => {
@@ -430,7 +446,7 @@
         .catch(() => { /* try again on the next visit */ });
     };
     return {
-      show: (on) => { if (on) { build(); refresh(); } else if (btn) { btn.parentNode.remove(); btn = null; header.classList.remove('has-bell'); } },
+      show: (on) => { if (on) { build(); refresh(); } else if (btn) { btn.parentNode.remove(); panel.remove(); btn = null; header.classList.remove('has-bell'); } },
       refresh,
     };
   })();
