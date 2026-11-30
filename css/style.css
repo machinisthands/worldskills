@@ -437,7 +437,6 @@ b, strong { font-weight: 600; }
 .cmt-heart[aria-pressed="true"], .cmt-hearted { color: #E5484D; }
 .cmt-heart[aria-pressed="true"] .cmt-ico, .cmt-hearted .cmt-ico { fill: #E5484D; fill-opacity: 1; }
 .cmt-hearted { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; font-size: .8rem; font-weight: 600; }
-.cmt-thread { padding: 0 0 4px 44px; border-bottom: 1px solid var(--line); }
 .cmt-replies { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--line); }
 .cmt-replies .cmt { padding: 8px 0; border-bottom: 0; }
 .cmt-replies .cmt-avatar { width: 26px; height: 26px; font-size: .8rem; }
@@ -468,3 +467,15 @@ b, strong { font-weight: 600; }
 .bell-empty { padding: 12px 10px; color: var(--muted); font-size: .88rem; }
 @media print { .bell { display: none !important; } }
 .cmt-flash { background: rgba(250,204,21,.18); border-radius: 8px; transition: background .4s; }
+/* Replies: hidden behind "▾ N replies" (like YouTube); reply box opens under the comment */
+.cmt-thread { padding-left: 44px; }
+.cmt-more { min-height: 34px; margin: 0 0 4px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--copper-light); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.cmt-more:hover { background: var(--copper-tint); }
+.cmt-reply-box { margin-top: 6px; }
+.cmt-reply-box textarea { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--heading); font: inherit; resize: vertical; }
+.cmt-reply-box textarea:focus { outline: 2px solid var(--copper); outline-offset: 0; }
+/* Phones: the notification list spans the screen under the header instead of running off the left edge */
+@media (max-width: 600px) {
+  .bell { position: static; }
+  .bell-panel { left: 8px; right: 8px; width: auto; top: calc(100% + 6px); }
+}

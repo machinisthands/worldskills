@@ -42,8 +42,9 @@
   let fb = null;        // { F, auth } once the sign-in library has loaded
   let comments = [];
   let picked = null;    // id of the comment whose Edit / Delete are showing (kept when the list redraws)
-  let replyTo = null;   // top comment the reply goes under
-  let replyTarget = null; // comment actually answered (gets the 🔔)
+  let replyOpen = null;  // id of the comment whose reply box is open
+  let replyDraft = '';   // text typed in that box (kept when the list redraws)
+  const expanded = new Set(); // top comments whose replies are showing
   const mine = (c) => Boolean(user && c.uid === user.uid);
   const SIGNED = 'mh-signed-in';
   const SEEN = 'mh-bell-seen';
@@ -147,15 +148,42 @@
   };
   const startReply = (c) => {
     if (needSignIn('reply')) return;
-    const top = c.parent ? comments.find((x) => x.id === c.parent) || c : c;
-    replyTo = top;
-    replyTarget = c;
-    $('.cmt-replying b').textContent = c.name;
-    $('.cmt-replying').hidden = false;
-    if (c.parent && !text.value.startsWith(`@${c.name}`)) text.value = `@${c.name} ${text.value}`;
-    text.focus();
+    replyOpen = c.id;
+    replyDraft = c.parent ? `@${c.name} ` : '';
+    render();
+    const ta = list.querySelector('.cmt-reply-box textarea');
+    if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
   };
-  const stopReply = () => { replyTo = null; replyTarget = null; $('.cmt-replying').hidden = true; };
+  const stopReply = () => { replyOpen = null; replyDraft = ''; };
+  const sendReply = (c, t) => {
+    const top = c.parent ? comments.find((x) => x.id === c.parent) || c : c;
+    const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+    return write({
+      update: { name: `${DOCS}/comments/${id}`, fields: {
+        page: { stringValue: page }, text: { stringValue: t }, name: { stringValue: user.displayName || 'Visitor' },
+        photo: { stringValue: user.photoURL || '' }, uid: { stringValue: user.uid },
+        parent: { stringValue: top.id }, to: { stringValue: c.id }, parentUid: { stringValue: c.uid } } },
+      updateTransforms: [{ fieldPath: 'created', setToServerValue: 'REQUEST_TIME' }],
+      currentDocument: { exists: false },
+    }).then(() => { say(''); stopReply(); expanded.add(top.id); return load(); });
+  };
+  const replyBox = (c) => {
+    const box = el('div', 'cmt-reply-box');
+    const ta = Object.assign(el('textarea'), { maxLength: 1000, rows: 2, value: replyDraft, placeholder: `Reply to ${c.name}…` });
+    ta.setAttribute('aria-label', `Reply to ${c.name}`);
+    ta.addEventListener('input', () => { replyDraft = ta.value; });
+    const row = el('div', 'cmt-actions');
+    row.append(
+      button('Cancel', () => { stopReply(); render(); }),
+      button('Reply', () => {
+        const t = ta.value.trim();
+        const problem = check(t);
+        if (problem) { say(problem); return null; }
+        return sendReply(c, t).catch((e) => { say('Your reply could not be posted. Please try again.'); throw e; });
+      }, 'cmt-act cmt-save'));
+    box.append(ta, row);
+    return box;
+  };
 
   const item = (c) => {
     const li = el('li', mine(c) ? 'cmt cmt-mine' : 'cmt');
@@ -185,6 +213,7 @@
       bar.append(h);
     }
     body.append(bar);
+    if (replyOpen === c.id) body.append(replyBox(c));
 
     if (owner || mine(c)) {
       const box = actions(c);
@@ -204,10 +233,20 @@
       rows.push(item(c));
       const replies = comments.filter((r) => r.parent === c.id).sort((a, b) => -newest(a, b)); // oldest first
       if (replies.length) {
-        const ul = el('ul', 'cmt-replies');
-        ul.append(...replies.map(item));
         const wrap = el('li', 'cmt-thread');
-        wrap.append(ul);
+        const open = expanded.has(c.id) || replies.some((r) => r.id === replyOpen);
+        const n = replies.length;
+        const toggle = button(`${open ? '▴ Hide' : '▾'} ${n} ${n === 1 ? 'reply' : 'replies'}`, () => {
+          if (expanded.has(c.id)) expanded.delete(c.id); else expanded.add(c.id);
+          render();
+        }, 'cmt-more');
+        toggle.setAttribute('aria-expanded', String(open));
+        wrap.append(toggle);
+        if (open) {
+          const ul = el('ul', 'cmt-replies');
+          ul.append(...replies.map(item));
+          wrap.append(ul);
+        }
         rows.push(wrap);
       }
     });
@@ -286,7 +325,7 @@
     const me = $('.cmt-me');
     me.hidden = !(user && user.photoURL);
     if (!me.hidden) Object.assign(me, { src: user.photoURL, referrerPolicy: 'no-referrer' });
-    if (!user) stopReply();
+    if (!user) { stopReply(); render(); }
   };
   // Only the owner may read meta/owner: "not found" (404) means allowed, 403 means a visitor.
   const checkOwner = async () => {
@@ -400,13 +439,7 @@
 
   if (!hasPanel) return;
 
-  // ---------- Reply chip + sign-in / sign-out / posting ----------
-  const chip = el('p', 'cmt-replying');
-  chip.hidden = true;
-  chip.append('Replying to ', el('b'), ' ');
-  chip.append(button('Cancel', () => { stopReply(); text.focus(); }, 'cmt-act'));
-  form.before(chip);
-
+  // ---------- Sign-in / sign-out / posting a new comment ----------
   $('.cmt-signin').addEventListener('click', () => {
     say('');
     loadFirebase()
@@ -429,8 +462,6 @@
     const fields = {
       page: { stringValue: page }, text: { stringValue: t }, name: { stringValue: user.displayName || 'Visitor' },
       photo: { stringValue: user.photoURL || '' }, uid: { stringValue: user.uid } };
-    if (replyTo) Object.assign(fields, { parent: { stringValue: replyTo.id }, to: { stringValue: replyTarget.id },
-      parentUid: { stringValue: replyTarget.uid } });
     btn.disabled = true;
     say('Posting…');
     write({
@@ -438,7 +469,7 @@
       updateTransforms: [{ fieldPath: 'created', setToServerValue: 'REQUEST_TIME' }],
       currentDocument: { exists: false },
     })
-      .then(() => { text.value = ''; say(''); stopReply(); return load(); })
+      .then(() => { text.value = ''; say(''); return load(); })
       .catch(() => say('Your comment could not be posted. Please try again.'))
       .finally(() => { btn.disabled = false; });
   });
@@ -464,9 +495,10 @@
   const header = document.querySelector('.site-header');
   const headH = () => (header ? header.offsetHeight : 0);
   const place = () => {
-    if (!viewer) { sheet.style.height = `${Math.round(Math.min(window.innerHeight * 0.7, 680))}px`; return; }
+    // Tall enough to read and type comfortably: at least 3/4 of the screen (the 3D model shows above when it fits).
+    if (!viewer) { sheet.style.height = `${Math.round(Math.min(window.innerHeight * 0.85, 820))}px`; return; }
     const free = window.innerHeight - headH() - viewer.offsetHeight - 8;
-    sheet.style.height = `${Math.round(Math.min(Math.max(free, window.innerHeight * 0.55), 680))}px`;
+    sheet.style.height = `${Math.round(Math.min(Math.max(free, window.innerHeight * 0.75), window.innerHeight - headH() - 8, 820))}px`;
   };
   const open = () => {
     if (viewer) window.scrollTo({ top: viewer.getBoundingClientRect().top + window.scrollY - headH() - 8 });
@@ -495,6 +527,8 @@
     if (!m) return;
     let tries = 0;
     const find = () => {
+      const target = comments.find((x) => x.id === m[1]);
+      if (target && target.parent && !expanded.has(target.parent)) { expanded.add(target.parent); render(); }
       const li = list.querySelector(`.cmt[data-id="${m[1]}"]`);
       if (li) { li.scrollIntoView({ block: 'center' }); li.classList.add('cmt-flash'); setTimeout(() => li.classList.remove('cmt-flash'), 2500); }
       else if (++tries < 20) setTimeout(find, 250);
