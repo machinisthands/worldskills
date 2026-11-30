@@ -416,3 +416,8 @@ html.sheet-open { overflow: hidden; }
 
 /* The gold-to-magenta line under the header fills as you scroll: a little at the top, full at the end of the page. */
 .site-header::after { clip-path: inset(0 calc(100% - var(--scroll, 1) * 100%) 0 0); transition: clip-path .1s linear; }
+
+/* Easier long reading (students' feedback): slightly larger, medium-weight body text; bold words a step heavier. */
+html { font-size: 1.0625em; }
+body { font-weight: 500; }
+b, strong { font-weight: 600; }
