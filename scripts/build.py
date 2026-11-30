@@ -132,11 +132,11 @@ def behind_html(p):
             '  <h2 id="h-behind" class="section-title">Behind this model</h2>\n'
             '  <p>I modelled this part in Siemens NX during the 2020–2021 lockdown, working from this A3 photocopy '
             f'of the drawing. I still have it{pencil}.</p>\n'
-            f'  <figure class="a3"><a href="{big}"><img src="{small}" srcset="{small} 800w, {big} {p["a3W"]}w" '
+            f'  <figure class="a3"><img src="{small}" srcset="{small} 800w, {big} {p["a3W"]}w" '
             'sizes="(min-width: 760px) 700px, calc(100vw - 32px)" '
             f'alt="Photo of my A3 photocopy of the WorldSkills {p["year"]} Test Project {p["project"]} drawing, '
-            f'with pencil and eraser" width="{p["a3W"]}" height="{p["a3H"]}" loading="lazy" decoding="async"></a>\n'
-            '    <figcaption>The A3 copy I worked from · tap to enlarge</figcaption></figure>\n'
+            f'with pencil and eraser" width="{p["a3W"]}" height="{p["a3H"]}" loading="lazy" decoding="async" draggable="false">\n'
+            '    <figcaption>The A3 copy I worked from</figcaption></figure>\n'
             '  <p><a href="index.html#story">Read the full story</a></p>\n</section>')
 
 
