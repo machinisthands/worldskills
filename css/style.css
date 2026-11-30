@@ -382,3 +382,16 @@ html.sheet-open { overflow: hidden; }
 
 /* Drawings are for viewing on the page only: no long-press/right-click save, no dragging. */
 .drawing img, .a3 img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* Slideshow on the home page (same pictures as the Mechanical Workshop site), content width */
+.banner { margin-top: 16px; }
+.banner picture { display: contents; }
+.banner img { display: none; width: 100%; height: auto; aspect-ratio: 1224 / 386; object-fit: cover; border-radius: var(--radius); }
+.banner img.on { display: block; }
+.dots { display: flex; justify-content: center; padding: 2px; }
+.dot { position: relative; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; transition: width .2s; }
+.dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%); border-radius: 3px; background: var(--line-strong); transition: width .2s, background .2s; }
+.dot:hover::before { background: var(--copper-light); }
+.dot[aria-current="true"] { width: 26px; }
+.dot[aria-current="true"]::before { width: 16px; background: var(--brand); }
+@media print { .banner { display: none !important; } }

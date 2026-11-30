@@ -7,6 +7,31 @@
     try { window.top.location.replace(window.location.href); } catch (e) { document.documentElement.hidden = true; }
   }
 
+  // Slideshow on the home page: next picture every 3 s, only while it is on screen and the tab is visible.
+  const slides = document.querySelectorAll('.banner img');
+  const dots = document.querySelectorAll('.banner .dot');
+  if (slides.length > 1) {
+    let current = 0, timer = null, onScreen = true;
+    const show = (n) => {
+      slides[current].classList.remove('on');
+      if (dots[current]) dots[current].setAttribute('aria-current', 'false');
+      current = (n + slides.length) % slides.length;
+      slides[current].classList.add('on');
+      if (dots[current]) dots[current].setAttribute('aria-current', 'true');
+    };
+    const start = () => {
+      clearInterval(timer); timer = null;
+      if (onScreen && !document.hidden) timer = setInterval(() => show(current + 1), 3000);
+    };
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); start(); }));
+    document.addEventListener('visibilitychange', start);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => { onScreen = entries[0].isIntersecting; start(); })
+        .observe(document.querySelector('.banner'));
+    }
+    start();
+  }
+
   // Google AdSense: same ad units as the Mechanical Workshop site. Empty slot = that ad space is removed.
   // Student site: ask Google for its under-18 ("teen") treatment (0 = none, 1 = child, 2 = teen).
   const ADS = { client: 'ca-pub-7727895345119500', ageTreatment: '2',
