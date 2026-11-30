@@ -395,3 +395,9 @@ html.sheet-open { overflow: hidden; }
 .dot[aria-current="true"] { width: 26px; }
 .dot[aria-current="true"]::before { width: 16px; background: var(--brand); }
 @media print { .banner { display: none !important; } }
+
+/* Header links: Home = WorldSkills home page, Workshop = the Mechanical Workshop front page */
+.site-nav { display: flex; gap: 6px; margin-top: 6px; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--heading); font-size: .88rem; font-weight: 600; }
+.site-nav a:hover { border-color: var(--copper); color: var(--copper-light); }
+@media print { .site-nav { display: none; } }
