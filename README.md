@@ -62,7 +62,6 @@ firestore.rules          ← Firebase security rules (paste into Firebase consol
 projects/2019-1/         ← one folder per project
     model.glb            ← compressed 3D model (shown and downloadable)
     drawing.webp         ← drawing shown on the page
-    drawing.pdf          ← drawing download
     card.webp            ← home-page picture: part top + bottom (800×400)
     card-400.webp        ← same picture, 400×200, for small or 1x screens
     og.jpg               ← 1200×628 picture used when the page is shared (LinkedIn, WhatsApp, Facebook, X)
