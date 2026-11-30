@@ -356,13 +356,15 @@
   // ---------- 🔔 Notifications (header) ----------
   const ONE_YEAR = ['latheRook', 'latheBowl', 'latheBishop', 'edmScooter'];
   const pageUrl = (p) => {
-    if (p === 'home' || p === 'index') return '/';
+    if (p === 'home') return '/';
+    if (p === 'index') return '/worldskills/index.html';
     if (p.startsWith('worldskills-')) return `/worldskills/${p}.html`;
     const job = p.replace(/^workshop-/, '');
     return `/mechanicalworkshop/${ONE_YEAR.includes(job) ? '1year/' : ''}${job}/index.html`;
   };
   const pageName = (p) => {
-    if (p === 'home' || p === 'index') return 'the home page';
+    if (p === 'home') return 'the home page';
+    if (p === 'index') return 'WorldSkills home page';
     const ws = p.match(/^worldskills-(\d{4})-test-project-(\d)/);
     if (ws) return `WorldSkills ${ws[1]} · Test Project ${ws[2]}`;
     return p.replace(/^workshop-/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (x) => x.toUpperCase());
