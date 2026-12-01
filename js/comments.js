@@ -368,11 +368,15 @@
 
   // ---------- 🔔 Notifications (header) ----------
   const ONE_YEAR = ['latheRook', 'latheBowl', 'latheBishop', 'edmScooter'];
+  // the two pneumatic jobs live in pneumaticCircuit/ (the door keeps its first page id, so its comments stay)
+  const PNEUMATIC = { pneumaticCircuit: 'doorOpenClose', parkingGate: 'parkingGate' };
+  const PAGE_NAMES = { pneumaticCircuit: 'Pneumatic Circuit – Door Open and Close', parkingGate: 'Pneumatic Circuit – Parking Gate Open and Close' };
   const pageUrl = (p) => {
     if (p === 'home') return '/';
     if (p === 'index') return '/worldskills/index.html';
     if (p.startsWith('worldskills-')) return `/worldskills/${p}.html`;
     const job = p.replace(/^workshop-/, '');
+    if (PNEUMATIC[job]) return `/mechanicalworkshop/pneumaticCircuit/${PNEUMATIC[job]}/index.html`;
     return `/mechanicalworkshop/${ONE_YEAR.includes(job) ? '1year/' : ''}${job}/index.html`;
   };
   const pageName = (p) => {
@@ -380,7 +384,9 @@
     if (p === 'index') return 'WorldSkills home page';
     const ws = p.match(/^worldskills-(\d{4})-test-project-(\d)/);
     if (ws) return `WorldSkills ${ws[1]} · Test Project ${ws[2]}`;
-    return p.replace(/^workshop-/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (x) => x.toUpperCase());
+    const job = p.replace(/^workshop-/, '');
+    if (PAGE_NAMES[job]) return PAGE_NAMES[job];
+    return job.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (x) => x.toUpperCase());
   };
   const bell = (() => {
     const header = document.querySelector('.site-header');
