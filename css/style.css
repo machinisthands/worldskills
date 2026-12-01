@@ -202,17 +202,17 @@ h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); }
 .drawing img { width: 100%; height: auto; }
 
 /* ---------- Previous / Next ---------- */
-.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.pager { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
 .pager-link { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--text); min-height: 64px; transition: background .15s, border-color .15s; }
 .pager-link:hover { background: var(--surface-2); border-color: var(--line-strong); color: var(--heading); }
 .pager-link img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; flex: none; }
 .pager-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .pager-text small { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-.pager-text b { font-size: .95rem; font-weight: 600; color: var(--heading); white-space: nowrap; }
+.pager-text b { font-size: .95rem; font-weight: 600; color: var(--heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .pager-arrow { color: var(--copper-light); font-size: 1.1rem; }
 .pager-link.next { grid-column: 2; flex-direction: row-reverse; text-align: right; }
 .pager-link.next .pager-text { align-items: flex-end; }
-@media (max-width: 420px) { .pager-link img { display: none; } }
+@media (max-width: 420px) { .pager-link img { display: none; } .pager-text b { white-space: normal; } }
 
 /* ---------- Machining notes (from notes/<project>.md) ---------- */
 .medals { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 14px; }
