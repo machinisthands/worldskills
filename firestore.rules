@@ -70,9 +70,19 @@ service cloud.firestore {
           && after.toSet().difference(before).hasOnly([request.auth.uid])
           && before.difference(after.toSet()).hasOnly([request.auth.uid]);
       }
+      // A new 👍 may also record who gave it and when (for the 🔔): only the liker's own id, Google name and the time now.
+      function likeStampOk() {
+        let c = request.resource.data.diff(resource.data).affectedKeys();
+        return !c.hasAny(['likedAt', 'likedByName', 'likedByUid'])
+          || (request.resource.data.likedAt == request.time
+              && request.resource.data.likedByUid == request.auth.uid
+              && request.resource.data.likedByName == request.auth.token.get('name', 'Visitor')
+              && request.auth.uid in request.resource.data.get('likedBy', []));
+      }
       function voteOk() {
         return request.auth != null
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'dislikedBy'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'dislikedBy', 'likedAt', 'likedByName', 'likedByUid'])
+          && likeStampOk()
           && listOk('likedBy') && listOk('dislikedBy')
           && !(request.auth.uid in request.resource.data.get('likedBy', [])
                && request.auth.uid in request.resource.data.get('dislikedBy', []));

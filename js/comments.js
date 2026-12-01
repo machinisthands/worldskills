@@ -65,7 +65,8 @@
       photo: str(f, 'photo') || '', uid: str(f, 'uid'), created: str(f, 'created'), edited: str(f, 'edited'),
       parent: str(f, 'parent') || '', parentUid: str(f, 'parentUid') || '',
       likedBy: arr(f, 'likedBy'), dislikedBy: arr(f, 'dislikedBy'),
-      hearted: Boolean(f.hearted && f.hearted.booleanValue), heartedAt: str(f, 'heartedAt') };
+      hearted: Boolean(f.hearted && f.hearted.booleanValue), heartedAt: str(f, 'heartedAt'),
+      likedAt: str(f, 'likedAt'), likedByName: str(f, 'likedByName') || '', likedByUid: str(f, 'likedByUid') || '' };
   };
   const query = (q) => post('runQuery', { structuredQuery: Object.assign({ from: [{ collectionId: 'comments' }] }, q) })
     .then((rows) => rows.filter((r) => r.document).map(parse));
@@ -129,12 +130,20 @@
     c[kind] = on ? c[kind].filter((u) => u !== user.uid) : c[kind].concat(user.uid);
     c[other] = c[other].filter((u) => u !== user.uid);
     render();
-    write({
-      transform: { document: `${DOCS}/comments/${c.id}`, fieldTransforms: [
-        { fieldPath: kind, [on ? 'removeAllFromArray' : 'appendMissingElements']: { values: me } },
-        { fieldPath: other, removeAllFromArray: { values: me } }] },
+    const doc = `${DOCS}/comments/${c.id}`;
+    const lists = [{ fieldPath: kind, [on ? 'removeAllFromArray' : 'appendMissingElements']: { values: me } },
+      { fieldPath: other, removeAllFromArray: { values: me } }];
+    const plain = () => write({ transform: { document: doc, fieldTransforms: lists }, currentDocument: { exists: true } });
+    // a new 👍 also records who and when, so the writer of the comment (and the site owner) get a 🔔;
+    // if that is not allowed yet (older database rules), the like is still saved without it
+    const liking = kind === 'likedBy' && !on;
+    (liking ? write({
+      update: { name: doc, fields: { likedByName: { stringValue: user.displayName || 'Visitor' }, likedByUid: { stringValue: user.uid } } },
+      updateMask: { fieldPaths: ['likedByName', 'likedByUid'] },
+      updateTransforms: lists.concat({ fieldPath: 'likedAt', setToServerValue: 'REQUEST_TIME' }),
       currentDocument: { exists: true },
-    }).catch(() => { Object.assign(c, before); render(); say('That did not work. Please try again.'); });
+    }).catch(plain) : plain())
+      .catch(() => { Object.assign(c, before); render(); say('That did not work. Please try again.'); });
   };
   const heart = (c) => {
     const on = !c.hearted;
@@ -416,7 +425,7 @@
       window.addEventListener('popstate', () => { if (!panel.hidden) toggle(false, true); });
     };
     // Unread until that notification is opened once (tapped). Kept in this browser.
-    const key = (n) => `${n.kind}:${n.id}`;
+    const key = (n) => (n.kind === 'l' ? `l:${n.id}:${n.time}` : `${n.kind}:${n.id}`);   // a later 👍 on the same comment is new again
     const readSet = () => { try { return new Set(JSON.parse(store.get(READ) || '[]')); } catch (e) { return new Set(); } };
     const unread = (n) => !readSet().has(key(n)) && n.time > (store.get(SEEN) || '');
     const markRead = (n) => {
@@ -433,7 +442,7 @@
       dot.textContent = fresh > 9 ? '9+' : String(fresh);
       btn.setAttribute('aria-label', fresh ? `Notifications: ${fresh} unread` : 'Notifications');
       const ul = el('ul', 'bell-list');
-      if (!items.length) ul.append(el('li', 'bell-empty', owner ? 'No comments yet.' : 'No replies yet. Replies to your comments and ❤️ from Machinist Hands show here.'));
+      if (!items.length) ul.append(el('li', 'bell-empty', owner ? 'No comments yet.' : 'Nothing yet. Replies to your comments, 👍 likes and ❤️ from Machinist Hands show here.'));
       items.forEach((n) => {
         const isNew = unread(n);
         const a = el('a', isNew ? 'bell-item bell-new' : 'bell-item bell-read');
@@ -466,14 +475,22 @@
     const refresh = () => {
       if (!btn || !user) return;
       const me = user.uid;
+      // 👍 on a comment, by someone else (the latest like on each comment)
+      const liked = (c, title) => ({ id: c.id, page: c.page, time: c.likedAt, kind: 'l', title, text: short(c.text) });
+      const byOther = (c) => c.likedAt && c.likedByUid && c.likedByUid !== me;
       const jobs = owner
         ? [query({ orderBy: [{ field: { fieldPath: 'created' }, direction: 'DESCENDING' }], limit: 40 })
           .then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ id: c.id, page: c.page, time: c.created,
-            kind: 'c', title: c.parent ? `${c.name} replied` : `${c.name} commented`, text: short(c.text) })))]
+            kind: 'c', title: c.parent ? `${c.name} replied` : `${c.name} commented`, text: short(c.text) }))),
+          // the owner hears of every like: on their own comments and on everyone else's
+          query({ orderBy: [{ field: { fieldPath: 'likedAt' }, direction: 'DESCENDING' }], limit: 30 })
+            .then((rows) => rows.filter(byOther).map((c) => liked(c, `👍 ${c.likedByName} liked ${c.uid === me ? 'your' : `${c.name}’s`} comment`)))]
         : [query(eq('parentUid', me)).then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ id: c.id, page: c.page, time: c.created,
             kind: 'r', title: `${c.name} replied to you`, text: short(c.text) }))),
-          query(eq('uid', me)).then((rows) => rows.filter((c) => c.hearted && c.heartedAt).map((c) => ({ id: c.id, page: c.page, time: c.heartedAt,
-            kind: 'h', title: '❤️ Machinist Hands loved your comment', text: short(c.text) })))];
+          query(eq('uid', me)).then((rows) => [
+            ...rows.filter((c) => c.hearted && c.heartedAt).map((c) => ({ id: c.id, page: c.page, time: c.heartedAt,
+              kind: 'h', title: '❤️ Machinist Hands loved your comment', text: short(c.text) })),
+            ...rows.filter(byOther).map((c) => liked(c, `👍 ${c.likedByName} liked your comment`))])];
       Promise.all(jobs)
         .then((parts) => { items = [].concat(...parts).filter((n) => n.time).sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 30); draw(); })
         .catch(() => { /* try again on the next visit */ });
