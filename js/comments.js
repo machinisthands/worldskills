@@ -256,9 +256,22 @@
     $('.cmt-loading').hidden = true;
     document.querySelectorAll('.cmt-count').forEach((e) => { e.textContent = comments.length || ''; });
     const c = tops[0];
-    teaser.querySelector('.cmt-teaser-text').textContent = c
-      ? `${c.name}: ${c.text.length > 90 ? `${c.text.slice(0, 90)}…` : c.text}`
-      : hint;
+    // Teaser: the commenter's photo (or initial) beside the comment, no name
+    const tText = teaser.querySelector('.cmt-teaser-text');
+    let tRow = teaser.querySelector('.cmt-teaser-row');
+    if (!tRow) { tRow = el('span', 'cmt-teaser-row'); tText.before(tRow); tRow.append(tText); }
+    tRow.querySelector('.cmt-avatar')?.remove();
+    if (c) {
+      const initial = () => el('span', 'cmt-avatar', c.name.trim().charAt(0).toUpperCase());
+      let av = initial();
+      if (c.photo) {
+        av = el('img', 'cmt-avatar');
+        Object.assign(av, { src: c.photo, alt: '', width: 28, height: 28, referrerPolicy: 'no-referrer', loading: 'lazy' });
+        av.onerror = () => av.replaceWith(initial());
+      }
+      tRow.prepend(av);
+    }
+    tText.textContent = c ? (c.text.length > 90 ? `${c.text.slice(0, 90)}…` : c.text) : hint;
   };
 
   // ---------- Edit / Delete (hidden until long-press or double-click) ----------

@@ -322,6 +322,8 @@ h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); }
 .cmt-teaser:hover { border-color: var(--line-strong); }
 .cmt-teaser-head { color: var(--heading); }
 .cmt-teaser-head .cmt-count { color: var(--muted); margin-left: 4px; }
+.cmt-teaser-row { display: flex; align-items: center; gap: 10px; }
+.cmt-teaser-row .cmt-avatar { width: 28px; height: 28px; font-size: .85rem; }
 .cmt-teaser-text { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: .9rem; color: var(--muted); }
 html.sheet-open { overflow: hidden; }
 .sheet { position: fixed; inset: auto 0 0 0; z-index: 300; width: 100%; max-width: 720px; height: min(60dvh, 680px); max-height: none; margin: 0 auto; padding: 0; display: none; flex-direction: column; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 32px rgba(0, 0, 0, .35); }
