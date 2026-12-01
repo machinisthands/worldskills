@@ -131,11 +131,12 @@
   };
   window.MH = { FIREBASE, DOCS, API, post };
 
-  // Home page: visits of the home page, and views of each project on its card (one request for all)
+  // Home page: views of each project on its card (one request for all).
+  // The home page's own views, likes and dislikes are in its "Like this site?" row (.engage, page "index").
   const homeViews = document.querySelector('.site-views');
-  if (homeViews) {
-    const cards = [...document.querySelectorAll('.card-views')];
-    const fresh = firstView('index');
+  const cards = [...document.querySelectorAll('.card-views')];
+  if (homeViews || cards.length) {
+    const fresh = homeViews ? firstView('index') : false;
     const fill = (el, n) => {
       if (!(n > 0)) return;
       el.querySelector('b').textContent = n.toLocaleString();
@@ -148,7 +149,7 @@
       .then((rows) => {
         const docs = {};
         rows.forEach((r) => { if (r.found) docs[r.found.name.split('/').pop()] = r.found; });
-        fill(homeViews, count(docs.index, 'views') + (fresh ? 1 : 0));
+        if (homeViews) fill(homeViews, count(docs.index, 'views') + (fresh ? 1 : 0));
         cards.forEach((c) => fill(c, count(docs[c.dataset.page], 'views')));
       })
       .catch(() => {});
