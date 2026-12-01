@@ -477,8 +477,12 @@
       refresh,
     };
   })();
-  // Someone who has signed in before: load sign-in at once so the 🔔 can show.
-  if (store.get(SIGNED)) loadFirebase().catch(() => {});
+  // Someone who has signed in before: load sign-in so the 🔔 can show – but only after the page itself
+  // (pictures, 3D model) has loaded and the browser is idle, so it never slows the page down.
+  if (store.get(SIGNED)) {
+    const later = () => (window.requestIdleCallback ? requestIdleCallback(() => loadFirebase().catch(() => {}), { timeout: 4000 }) : setTimeout(() => loadFirebase().catch(() => {}), 1500));
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+  }
 
   if (!hasPanel) return;
 

@@ -197,7 +197,7 @@ def card_srcset(p):
 
 
 # comments.js on every page: the comment panel where there is one, and the 🔔 notifications everywhere
-scripts_common = '<script src="js/app.js?v=20261201" defer></script>\n<script src="js/comments.js?v=20261201" defer></script>'
+scripts_common = '<script src="js/app.js?v=20261201" defer></script>\n<script src="js/comments.js?v=20261201p" defer></script>'
 
 
 def write(name, text):
@@ -301,7 +301,11 @@ for i, p in enumerate(projects):
     write(page_name(p), fill(
         layout, title=esc(title), description=esc(desc), url=url, og_type="article",
         image=SITE_URL + asset(p, "og.jpg"), image_alt=f"3D model of WorldSkills {label(p)}, top and bottom",
-        preload="", jsonld=jsonld(ld), build_year=build_year, scripts=scripts, base="",
+        # the 3D model and the Draco decoder start downloading at once, alongside the 3D engine (not after it)
+        preload=("" if PREVIEW else f'<link rel="preload" href="{model}" as="fetch" crossorigin>\n'
+                 '<link rel="preload" href="js/vendor/draco/draco_wasm_wrapper.js" as="fetch" crossorigin>\n'
+                 '<link rel="preload" href="js/vendor/draco/draco_decoder.wasm" as="fetch" crossorigin>\n'),
+        jsonld=jsonld(ld), build_year=build_year, scripts=scripts, base="",
         robots="index, follow, max-image-preview:large",
         content=fill(project_tpl, year=p["year"], project=p["project"], host=esc(p["host"]),
                      year_options=year_options, project_options=project_options, model=model,
