@@ -345,8 +345,8 @@
     if (!user) return;
     const r = await fetch(`${API}/meta/owner?key=${FIREBASE.apiKey}`, { headers: await auth() }).catch(() => null);
     owner = Boolean(r && (r.ok || r.status === 404));
-    if (owner) render();
-    bell.refresh();
+    // the 🔔 was already filled when sign-in finished; only the owner sees a different list, so only then fill it again
+    if (owner) { render(); bell.refresh(); }
   };
   const loadFirebase = () => (fb ? Promise.resolve(fb) : new Promise((resolve, reject) => {
     const s = document.createElement('script');
