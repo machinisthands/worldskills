@@ -260,6 +260,12 @@ for i, p in enumerate(projects):
     project_options = "".join(
         f'<option value="{page_name(q)}"{" selected" if q is p else ""}>Test Project {q["project"]}</option>' for q in same_year)
     pager = []
+    if i == 0:  # the first project follows the last Mechanical Workshop job
+        pager.append(
+            '<a class="pager-link prev" href="../mechanicalworkshop/toolAndCutterGrinding/index.html" rel="prev">'
+            '<span class="pager-arrow" aria-hidden="true">←</span>'
+            '<img src="../mechanicalworkshop/img/jobs/toolAndCutterGrinding/thumb.webp" alt="" width="48" height="48" loading="lazy" decoding="async">'
+            '<span class="pager-text"><small>Previous · Workshop</small><b>Tool &amp; Cutter Grinding</b></span></a>')
     for q, d in ((projects[i - 1] if i > 0 else None, "prev"), (projects[i + 1] if i + 1 < len(projects) else None, "next")):
         if not q:
             continue
