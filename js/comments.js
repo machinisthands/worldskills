@@ -482,9 +482,8 @@
         ? [query({ orderBy: [{ field: { fieldPath: 'created' }, direction: 'DESCENDING' }], limit: 40 })
           .then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ id: c.id, page: c.page, time: c.created,
             kind: 'c', title: c.parent ? `${c.name} replied` : `${c.name} commented`, text: short(c.text) }))),
-          // the owner hears of every like: on their own comments and on everyone else's
-          query({ orderBy: [{ field: { fieldPath: 'likedAt' }, direction: 'DESCENDING' }], limit: 30 })
-            .then((rows) => rows.filter(byOther).map((c) => liked(c, `👍 ${c.likedByName} liked ${c.uid === me ? 'your' : `${c.name}’s`} comment`)))]
+          // the owner hears of likes on their own comments only (a like between two other visitors is theirs)
+          query(eq('uid', me)).then((rows) => rows.filter(byOther).map((c) => liked(c, `👍 ${c.likedByName} liked your comment`)))]
         : [query(eq('parentUid', me)).then((rows) => rows.filter((c) => c.uid !== me).map((c) => ({ id: c.id, page: c.page, time: c.created,
             kind: 'r', title: `${c.name} replied to you`, text: short(c.text) }))),
           query(eq('uid', me)).then((rows) => [

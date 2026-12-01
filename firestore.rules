@@ -72,8 +72,8 @@ service cloud.firestore {
       }
       // A new 👍 may also record who gave it and when (for the 🔔): only the liker's own id, Google name and the time now.
       function likeStampOk() {
-        let c = request.resource.data.diff(resource.data).affectedKeys();
-        return !c.hasAny(['likedAt', 'likedByName', 'likedByUid'])
+        let ch = request.resource.data.diff(resource.data).affectedKeys();
+        return !ch.hasAny(['likedAt', 'likedByName', 'likedByUid'])
           || (request.resource.data.likedAt == request.time
               && request.resource.data.likedByUid == request.auth.uid
               && request.resource.data.likedByName == request.auth.token.get('name', 'Visitor')
