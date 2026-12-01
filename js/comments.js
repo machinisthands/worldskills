@@ -370,7 +370,7 @@
   const ONE_YEAR = ['latheRook', 'latheBowl', 'latheBishop', 'edmScooter'];
   // the two pneumatic jobs live in pneumaticCircuit/ (the door keeps its first page id, so its comments stay)
   const PNEUMATIC = { pneumaticCircuit: 'doorOpenClose', parkingGate: 'parkingGate' };
-  const PAGE_NAMES = { pneumaticCircuit: 'Pneumatic Circuit – Door Open and Close', parkingGate: 'Pneumatic Circuit – Parking Gate Open and Close' };
+  const PAGE_NAMES = { pneumaticCircuit: 'Pneumatic Circuit – Bus Door Open and Close', parkingGate: 'Pneumatic Circuit – Parking Gate Open and Close' };
   const pageUrl = (p) => {
     if (p === 'home') return '/';
     if (p === 'index') return '/worldskills/index.html';
