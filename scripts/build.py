@@ -328,7 +328,9 @@ if not PREVIEW:
         content='<section class="hero not-found" aria-labelledby="page-title">\n'
                 '  <p class="eyebrow">Error 404</p>\n  <h1 id="page-title">Page not found</h1>\n'
                 '  <p class="lead">The page you were looking for does not exist or has moved.</p>\n'
-                '  <p class="lead"><a href="index.html">See all WorldSkills CNC Milling test projects →</a></p>\n</section>'))
+                '  <p class="lead"><a href="index.html">See all WorldSkills CNC Milling test projects →</a></p>\n</section>')
+        # no ads on an error page (AdSense: no ads on pages without content)
+        .replace('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7727895345119500" crossorigin="anonymous"></script>\n', ''))
 
 # ---------- sitemap.xml and robots.txt ----------
 today = datetime.date.today().isoformat()
