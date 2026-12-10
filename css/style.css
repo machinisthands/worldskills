@@ -512,3 +512,5 @@ body > .bell-panel { position: fixed; inset: 0; z-index: 500; width: auto; max-h
 
 /* Page titles: same size on every page of both sites, scaled to the screen so they stay on one line on phones */
 h1 { font-size: clamp(1.4rem, 8.4vw, 3.2rem); }
+/* Images: no drag, long-press menu or selection */
+img,canvas{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
