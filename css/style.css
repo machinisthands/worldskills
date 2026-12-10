@@ -24,7 +24,7 @@
   --copper-tint: rgba(185, 128, 95, .12);
   --on-copper: #1A120D;                /* text/icons on a copper background */
   color-scheme: dark;  --radius: 10px;
-  --gutter: max(16px, calc((100% - 1120px) / 2)); /* side padding: content max 1120px wide */
+  --gutter: max(16px, calc((100% - 1240px) / 2)); /* side padding: content max 1240px wide */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
@@ -387,7 +387,7 @@ html.sheet-open { overflow: hidden; }
 .drawing img, .a3 img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 /* Slideshow on every page: same pictures and same full width as the Mechanical Workshop site */
-.banner { position: relative; background: var(--bg); }
+.banner { position: relative; background: var(--bg); max-width: calc(1240px + 32px); margin: 12px auto 0; padding: 0 16px; }
 .banner picture { display: contents; }
 .banner img { display: none; width: 100%; height: auto; aspect-ratio: 1224 / 386; object-fit: cover; }
 .banner img.on { display: block; }

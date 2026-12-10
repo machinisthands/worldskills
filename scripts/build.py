@@ -186,8 +186,8 @@ organization = {"@type": "Organization", "@id": BLOG_URL + "#org", "name": SITE_
                 "logo": SITE_URL + "icon-512.png"}
 website = {"@type": "WebSite", "@id": SITE_URL + "#website", "url": SITE_URL,
            "name": "WorldSkills CNC Milling Test Projects", "publisher": {"@id": organization["@id"]}}
-# Card width on the home page (grid: 1120px max, 16px gaps, columns of at least 320px).
-CARD_SIZES = ("(min-width: 1152px) 363px, (min-width: 1024px) calc((100vw - 64px) / 3), "
+# Card width on the home page (grid: 1240px max, 16px gaps, columns of at least 320px).
+CARD_SIZES = ("(min-width: 1272px) 403px, (min-width: 1024px) calc((100vw - 64px) / 3), "
               "(min-width: 688px) calc((100vw - 48px) / 2), calc(100vw - 32px)")
 
 
