@@ -1,3 +1,5 @@
+/* Images and 3D views: no "Save image" menu or drag-out */
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('img,picture,canvas,svg image,.banner,.drawing,.a3'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG'||e.target.tagName==='CANVAS')e.preventDefault()});
 /* Machinist Hands — small script used on every page (js/app.js, as in HTML5 Boilerplate). */
 (function () {
   'use strict';
