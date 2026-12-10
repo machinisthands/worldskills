@@ -197,7 +197,7 @@ def card_srcset(p):
 
 
 # comments.js on every page: the comment panel where there is one, and the 🔔 notifications everywhere
-scripts_common = '<script src="js/app.js?v=20261210p" defer></script>\n<script src="js/comments.js?v=20261201u" defer></script>'
+scripts_common = '<script src="js/app.js?v=20261210r" defer></script>\n<script src="js/comments.js?v=20261201u" defer></script>'
 
 
 def write(name, text):
